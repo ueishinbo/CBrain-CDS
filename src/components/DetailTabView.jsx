@@ -30,7 +30,7 @@ const tabContentMap = {
   delivery_plan: {
     '年度情况': AnnualViewMock,
     '月度计划与情况': MonthlyViewMock,
-    '架次情况': DeliveryCard, // 此卡片按航司划分，最接近架次维度
+    '架次情况': DeliveryCard, // 此卡片按对象维度划分，最接近明细维度
     'AI总结': DeliveryPlanLLMSummary,
   },
   archive_plan: {

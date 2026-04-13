@@ -181,7 +181,7 @@ const renderWidget = (data) => {
           <span className="font-bold text-cyan-400">{insightStyle} · 基于【{data.fields || '...'}】的 AI 诊断：</span>
           <br/>
           <div className="mt-2">
-            {data.focusPrompt || '系统分析显示整体运行平稳，核心节点已达预期目标。建议进一步关注供应链弹性，并对三季度产能爬坡做好预案。'}
+            {data.focusPrompt || '系统分析显示整体运行平稳，核心节点已达预期目标。建议进一步关注关键资源弹性，并为后续阶段变化预留调整空间。'}
           </div>
           {data.resultDescription ? <div className="mt-3 text-cyan-300/80">{data.resultDescription}</div> : null}
         </div>

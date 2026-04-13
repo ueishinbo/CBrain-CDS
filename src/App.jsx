@@ -13,14 +13,14 @@ import {
   getHomepageCardClass,
 } from './config/dashboardLayout';
 import {
-  C919_DEFAULT_CARDS,
+  OPS_DEFAULT_CARDS,
   getThemeDefaultCards,
   getThemeStorageKey,
   normalizeCard,
   orderCards,
 } from './config/dashboardThemes';
 import { getInitialInsight, HOME_INITIAL_INSIGHT } from './data/insightContent';
-import brainLogo from './assets/brain_logo.png';
+import reactLogo from './assets/react.svg';
 import './App.css';
 
 const AI_SHELL = 'ai';
@@ -72,29 +72,29 @@ const buildAppUrl = ({ shell, view, themeId, chatId }) => {
 const MOCK_CHAT_SESSIONS = [
   {
     id: 'chat_1',
-    title: '总装下线为什么为 0',
+    title: '如何介绍这个演示系统',
     updatedAt: '2026-04-11 09:40',
     messages: [
-      { sender: 'user', text: '总装下线为什么为 0？' },
-      { sender: 'ai', text: '当前演示口径下，总装下线为 0 的解释主要是总装关键站位被上一年度架次占用，导致计划内新机无法按时进入下线兑现阶段。这个结论和你现在专题里的年度目标卡保持一致。' },
+      { sender: 'user', text: '如何介绍这个演示系统？' },
+      { sender: 'ai', text: '你可以把它理解成一个“AI 产品壳 + 专题分析子模块”的前端演示系统。左侧负责历史与入口，右侧负责聊天、专题看板、编辑和汇报展示。' },
     ],
   },
   {
     id: 'chat_2',
-    title: '给我一段领导汇报摘要',
+    title: '这个项目有哪些能力',
     updatedAt: '2026-04-10 16:20',
     messages: [
-      { sender: 'user', text: '给我一段领导汇报摘要。' },
-      { sender: 'ai', text: '建议汇报口径先讲年度兑现压力，再讲总装瓶颈，最后落到交付和供应链保障动作。这样更符合领导听汇报的顺序。' },
+      { sender: 'user', text: '这个项目有哪些能力？' },
+      { sender: 'ai', text: '当前公开版主要演示五类能力：普通问答、专题切换、看板浏览、卡片聚焦分析，以及通过编辑器生成和发布自定义卡片。' },
     ],
   },
   {
     id: 'chat_3',
-    title: '供应链风险看哪里',
+    title: '公开版数据说明',
     updatedAt: '2026-04-09 11:05',
     messages: [
-      { sender: 'user', text: '供应链风险重点看哪里？' },
-      { sender: 'ai', text: '当前演示数据里，产能缺口、异地交付占比和部段齐套差值，是最适合做领导展示的三个风险口径。' },
+      { sender: 'user', text: '公开版数据说明' },
+      { sender: 'ai', text: '公开版只保留了产品结构和交互，所有主题名称、指标数值、图片资源和业务语义都已经替换成通用演示内容。' },
     ],
   },
 ];
@@ -119,20 +119,36 @@ const buildChatTitle = (text) => text.trim().slice(0, 18) || '新对话';
 const getGeneralAiReply = (query) => {
   const q = query.toLowerCase();
 
-  if (q.includes('指挥决策') || q.includes('专题') || q.includes('看板')) {
-    return '左侧固定的“指挥决策系统”入口会进入专题一级页面；如果你直接点击左侧某个专题记录，则会打开对应看板内容。这个壳子现在已经把普通问答和专题浏览统一起来了。';
+  if (q.includes('专题') || q.includes('看板') || q.includes('模块')) {
+    return '左侧固定入口会新开专题子壳；如果你直接点击左侧某条专题记录，右侧会在当前标签页打开对应的专题看板。';
   }
 
-  if (q.includes('汇报') || q.includes('领导')) {
-    return '如果是给领导演示，建议把普通问答当作 AI 产品能力，把“指挥决策系统”专题入口当作业务子模块。这样既解释了智能问答，也保留了你现有看板的汇报价值。';
+  if (q.includes('汇报') || q.includes('演示')) {
+    return '演示时可以先从普通问答进入，再切到专题子壳，最后展示看板页、汇报模式和编辑器，这样链路最完整。';
   }
 
-  if (q.includes('供应链') || q.includes('交付') || q.includes('总装')) {
-    return '这类问题更适合直接打开左侧对应专题看板查看。当前 demo 里，C919 指挥决策专题和供应链会议专题都可以直接进入。';
+  if (q.includes('数据') || q.includes('脱敏') || q.includes('公开')) {
+    return '当前公开版仅保留交互结构、布局关系和组件能力，所有业务名词、业务图片和具体数值都已改成通用演示内容。';
   }
 
   return '这是一个纯前端 demo，所以当前普通问答以演示交互为主。你也可以从左侧切到专题记录，右侧会直接展示对应看板内容。';
 };
+
+const CARD_QUERY_MATCHERS = [
+  { keywords: ['容量', '资源', '概览'], targetId: 'supplier_capacity_overview' },
+  { keywords: ['效率', '处理', '周期'], targetId: 'supplier_retention_efficiency' },
+  { keywords: ['记录', '问题', '清单'], targetId: 'supplier_cr_report' },
+  { keywords: ['质量', '稳定性', '指标'], targetId: 'supplier_quality_overview' },
+  { keywords: ['绩效', '波动', '观察'], targetId: 'supplier_quality_performance' },
+  { keywords: ['达成', '目标', '完成率'], targetId: 'supplier_frr_achievement' },
+  { keywords: ['闭环', '整改', '跟进'], targetId: 'supplier_corrective_action' },
+  { keywords: ['完备', '齐套', '结构'], targetId: 'supplier_completeness_analysis' },
+  { keywords: ['分布', '区域', '任务'], targetId: 'supplier_delivery_panorama' },
+  { keywords: ['节奏', '计划', '排期'], targetId: 'production_plan' },
+  { keywords: ['里程碑', '兑现', '节点'], targetId: 'delivery_plan' },
+  { keywords: ['占用', '资源池', '负荷'], targetId: 'final_assembly' },
+  { keywords: ['进度', '总览', '目标'], targetId: 'annual_goal' },
+];
 
 const Typewriter = ({ text, speed = 30 }) => {
   const [displayText, setDisplayText] = useState('');
@@ -220,9 +236,9 @@ function App() {
   const [isHomeCopilotOpen, setIsHomeCopilotOpen] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [isThemeQuickNavOpen, setIsThemeQuickNavOpen] = useState(false);
-  const [activeNavCardId, setActiveNavCardId] = useState(C919_DEFAULT_CARDS[0]?.id || null);
+  const [activeNavCardId, setActiveNavCardId] = useState(OPS_DEFAULT_CARDS[0]?.id || null);
   const [isReportMode, setIsReportMode] = useState(false);
-  const [activeThemeId, setActiveThemeId] = useState(() => initialLocationState.themeId || window.localStorage.getItem('activeThemeId') || 'c919_command');
+  const [activeThemeId, setActiveThemeId] = useState(() => initialLocationState.themeId || window.localStorage.getItem('activeThemeId') || 'ops_overview');
   const [isCreateThemeOpen, setIsCreateThemeOpen] = useState(false);
   const [newThemeName, setNewThemeName] = useState('');
   const [newThemeDataSource, setNewThemeDataSource] = useState('');
@@ -306,7 +322,7 @@ function App() {
   const [dragOverCardId, setDragOverCardId] = useState(null);
 
   const [userConfig, setUserConfig] = useState({
-    slots: [{ key: '关注机型', value: 'C919' }],
+    slots: [{ key: '演示范围', value: '公开版' }],
     tone: 'detailed',
   });
 
@@ -321,10 +337,10 @@ function App() {
 
   // 新的三列大卡片布局
   const [cards, setCards] = useState(() => {
-    const initialThemeId = window.localStorage.getItem('activeThemeId') || 'c919_command';
+    const initialThemeId = window.localStorage.getItem('activeThemeId') || 'ops_overview';
     if (initialThemeId === 'custom_create') return [];
     const savedCards = window.localStorage.getItem(getThemeStorageKey(initialThemeId))
-      || (initialThemeId === 'c919_command' ? window.localStorage.getItem('dashboardCards') : null);
+      || (initialThemeId === 'ops_overview' ? window.localStorage.getItem('dashboardCards') : null);
     if (!savedCards) {
       return getThemeDefaultCards(initialThemeId).map((card) => normalizeCard(card, initialThemeId));
     }
@@ -345,7 +361,7 @@ function App() {
     }
 
     const savedCards = window.localStorage.getItem(getThemeStorageKey(themeId))
-      || (themeId === 'c919_command' ? window.localStorage.getItem('dashboardCards') : null);
+      || (themeId === 'ops_overview' ? window.localStorage.getItem('dashboardCards') : null);
 
     if (!savedCards) {
       const defaults = getThemeDefaultCards(themeId).map((card) => normalizeCard(card, themeId));
@@ -369,7 +385,7 @@ function App() {
     if (activeThemeId === 'custom_create') return;
     const storageKey = getThemeStorageKey(activeThemeId);
     window.localStorage.setItem(storageKey, JSON.stringify(cards));
-    if (activeThemeId === 'c919_command') {
+    if (activeThemeId === 'ops_overview') {
       window.localStorage.setItem('dashboardCards', JSON.stringify(cards));
     }
   }, [activeThemeId, cards]);
@@ -472,7 +488,7 @@ function App() {
   // 底部主输入框的查询处理
   const handleQuery = () => {
     if (!inputText.trim()) {
-      setConversation(prev => [...prev, { sender: 'ai', text: '请输入问题，例如：“请展示年度目标”、“为何总装下线是0？”'}]);
+      setConversation(prev => [...prev, { sender: 'ai', text: '请输入问题，例如：“请展示总体进度”“请对比阶段执行情况”。'}]);
       return;
     }
     // 这个函数现在只负责识别卡片并打开聚焦模式
@@ -483,37 +499,8 @@ function App() {
       let targetId = null;
       let analysisText = "";
 
-      if (q.includes('供应链') || q.includes('工作包') || q.includes('产能建设')) {
-        targetId = 'supplier_capacity_overview';
-      } else if (q.includes('保留') || q.includes('排故效率') || q.includes('现场排故')) {
-        targetId = 'supplier_retention_efficiency';
-      } else if (q.includes('让步报告') || q.includes('cr')) {
-        targetId = 'supplier_cr_report';
-      } else if (q.includes('质量') || q.includes('总体质量') || q.includes('质量情况')) {
-        targetId = 'supplier_quality_overview';
-      } else if (q.includes('质量绩效') || q.includes('绩效考核') || q.includes('质量警示')) {
-        targetId = 'supplier_quality_performance';
-      } else if (q.includes('frr') || q.includes('客户让步') || q.includes('指标实现')) {
-        targetId = 'supplier_frr_achievement';
-      } else if (q.includes('纠正措施') || q.includes('scan') || q.includes('答复接受率')) {
-        targetId = 'supplier_corrective_action';
-      } else if (q.includes('齐套') || q.includes('工位器')) {
-        targetId = 'supplier_completeness_analysis';
-      } else if (q.includes('保交付') || q.includes('交付全景')) {
-        targetId = 'supplier_delivery_panorama';
-      } else if (q.includes('目标')) {
-        targetId = 'annual_goal';
-      } else if (q.includes('ao') || q.includes('aao') || q.includes('指令')) {
-        targetId = 'production_plan';
-      } else if (q.includes('投产') || q.includes('排期')) {
-        targetId = 'production_plan';
-      } else if (q.includes('交付') || q.includes('航司')) {
-        targetId = 'delivery_plan';
-      } else if (q.includes('总装')) {
-        targetId = 'final_assembly';
-      } else {
-        targetId = 'line_progress';
-      }
+      const matchedCard = CARD_QUERY_MATCHERS.find(({ keywords }) => keywords.some(keyword => q.includes(keyword)));
+      targetId = matchedCard?.targetId || 'line_progress';
 
       if (targetId) {
         setFocusedCardId(targetId);
@@ -528,7 +515,7 @@ function App() {
   // Copilot 面板内的查询处理
   const handleCopilotQuery = (query) => {
     if (!query.trim()) {
-      setConversation(prev => [...prev, { sender: 'ai', text: '请先输入一个问题，然后回车或点击发送，例如“交付计划对比”'}]);
+      setConversation(prev => [...prev, { sender: 'ai', text: '请先输入一个问题，然后回车或点击发送，例如“对比阶段表现”'}]);
       return;
     }
     if (isAiThinking) return;
@@ -540,146 +527,40 @@ function App() {
 
     setTimeout(() => {
       const q = query.toLowerCase();
-      let aiResponse = { sender: 'ai', text: "对不起，我暂时无法理解这个指令。请尝试更具体的问题，例如“为什么总装下线是0？”或“对比各季度生产计划”。" };
-      
-      // 模拟AI指令识别
-      if (q.includes('切换到') || q.includes('看看')) {
-        if (q.includes('年度')) {          
-          aiResponse.text = "好的，指挥官。我已为您定位到【年度情况】的详细数据部分。请向下滚动页面，即可查阅本年度的各项宏观数据和趋势分析。";
-        } else if (q.includes('月度')) {          
-          aiResponse.text = "好的，指挥官。我已为您切换至【月度计划与情况】的详细数据视图。请向下滚动，即可查看各个月份的详细计划与实际完成情况对比。";
-        } else if (q.includes('架次')) {          
-          aiResponse.text = "好的，指挥官。我已为您展示【架次情况】的详细数据。请向下滚动，即可按飞机架次号查看详细的生命周期状态和关键节点信息。";
-        } else if (q.includes('总结') || q.includes('概览')) {          
-          aiResponse.text = "好的，指挥官。【AI总结】部分已为您置于内容区的最上方。这里提供了当前卡片主题的核心洞察和初步诊断。";
-        } 
-      } else if (!focusedCardId && activeThemeId === 'supply_chain_command' && (q.includes('总结') || q.includes('整体') || q.includes('经营态势') || q.includes('首页') || q.includes('供应链'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: "从当前供应链专题整体看，重点矛盾集中在三个方面：第一，工作包维度当前产能与阶段三目标之间存在显著缺口，外翼、机门、后舱门等部段仍有较大爬坡压力；第二，工作保交付视图中部分部段存在偏离生产现场和异地交付并存的现象，说明交付资源分布不均；第三，部段工位器齐套性分析显示不同供应商贡献结构不平衡，襟翼和副翼是当前最需要重点盯防的短板区域。",
-        };
-      } else if (!focusedCardId && (q.includes('总结') || q.includes('整体') || q.includes('经营态势') || q.includes('首页'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: "从首页整体看，当前经营态势呈现“三个关注点”：第一，年度目标执行压力主要集中在总装下线环节；第二，交付侧国航和东航已启动，但南航交付明显滞后；第三，投产完成率阶段性尚可，但后续若总装瓶颈不解除，将对下半年产能兑现形成连锁压力。建议在领导汇报时先讲交付压力，再讲总装瓶颈，最后给出资源调度建议。",
-        };
-      } else if (!focusedCardId && (q.includes('风险') || q.includes('最异常') || q.includes('问题最大'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: "当前首页最需要优先关注的是【年度目标与计划执行情况】这张卡片。原因在于“总装下线”进度为0，属于直接影响全年计划兑现的关键瓶颈。同时，【年度交付计划安排】中的南航交付为0，也反映出交付侧存在客户履约风险。若从汇报优先级看，建议先讲总装，再讲交付。",
-        };
-      } else if (!focusedCardId && (q.includes('汇报') || q.includes('纪要') || q.includes('摘要'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: "可以按以下口径进行首页汇报：一是总体上年度目标推进存在阶段性压力，关键矛盾集中在总装下线；二是投产完成率当前基本符合预期，但若瓶颈工位释放不及时，下阶段将承压；三是交付侧国航、东航已启动，但南航仍需重点推进；四是建议立即围绕总装站位释放、客户定制项协调和下季度资源倾斜三方面形成闭环措施。",
-        };
-      } else if (focusedCardId === 'annual_goal' && q.includes('总装下线') && (q.includes('为什么') || q.includes('是0'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: "报告指挥官。经过深入的数据关联分析，我们发现‘总装下线’进度目前为0的主要症结在于：**核心总装站位（工位110）被上一年度的10178号机长时间占用，导致原计划于本月进场的新飞机无法按时启动总装流程。** 这直接导致了本月总装下线数量为零。**从下方图表可以看到，本月计划的4架总装下线任务均受此影响。** 根据最新排期，预计10178号机将在3天后离场，届时工位110将释放，新飞机可进场，总装下线进度将有望恢复。**然而，此次延误已对后续生产计划造成连锁影响，需要立即制定补救措施。**",
-          chart: {
-            type: 'bar',
-            data: [
-              { name: '2月总装下线', '计划数量': 4, '实际数量': 0 },
-            ]
-          }
-        };
-        
-      } else if (focusedCardId === 'annual_goal' && (q.includes('影响') || q.includes('解决方案'))) {
-        aiResponse.text = "根据当前总装下线的延误情况，系统进行了紧急预测：如果要确保完成全年45架的交付目标，从第二季度开始，月均下线速率需要大幅提升至4.5架/月。这将对我们的供应链、生产线以及人力资源带来巨大的压力和挑战。我建议立即组织召开跨部门协调会议，紧急讨论并制定详细的资源倾斜方案，以应对潜在的风险并确保年度目标的达成。";
-      } else if (focusedCardId === 'production_plan' && (q.includes('对比') || q.includes('计划') || q.includes('完成情况') || q.includes('ao') || q.includes('aao') || q.includes('指令'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '好的，指挥官。这是为您生成的 1 月各部门 AO/AAO 指令计划与完成对比。从图中可以看到，C909事业部承担了绝大部分任务量，计划 13700 份、实际完成 11211 份；凯飞事业部和零件加工中心已实现超计划完成，而维修交付中心完成量仅 254 份，明显低于计划，是当前最需要关注的结构性短板。',
-          chart: {
-            type: 'bar',
-            data: [
-              { name: 'C909事业部', '一月计划': 13700, '一月完成': 11211 },
-              { name: '凯飞事业部', '一月计划': 500, '一月完成': 524 },
-              { name: '零件加工中心', '一月计划': 300, '一月完成': 332 },
-              { name: '维修交付中心', '一月计划': 500, '一月完成': 254 },
-              { name: '其它', '一月计划': 178, '一月完成': 99 },
-            ]
-          }
-        };
-      } else if (focusedCardId === 'production_plan' && (q.includes('日均') || q.includes('单日') || q.includes('节拍'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '从执行节拍看，1 月累计完成 AO/AAO 12420 份，工作日 21 天，日均完成量 591 份。其中 1 月 27 日单日完成量达到 845 份，说明系统在高峰日具备较强冲刺能力。建议复盘该日的人力组织、工序衔接和异常响应模式，转化为后续稳定提升日均产出的标准动作。',
-        };
-      } else if (focusedCardId === 'delivery_plan' && (q.includes('计划执行') || q.includes('年度执行') || q.includes('月度执行') || q.includes('节点'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '好的，指挥官。从当前计划执行视图看，1月多个前端节点已启动，但大多数环节仍是“计划3架、实际1-2架”的状态；从年度总表看，总装下线全年目标45架，截至2月2日应完成4架、实际完成0架，说明当前最大问题不在前端是否启动，而在关键里程碑能否顺利兑现。',
-          chart: {
-            type: 'bar',
-            data: [
-              { name: '部装开工', '计划': 3, '实际': 2 },
-              { name: '部装下线', '计划': 3, '实际': 1 },
-              { name: '待飞取证', '计划': 3, '实际': 1 },
-              { name: '达接', '计划': 3, '实际': 1 },
-              { name: '交付', '计划': 3, '实际': 1 },
-            ]
-          }
-        };
-      } else if (focusedCardId === 'delivery_plan' && (q.includes('为什么') || q.includes('瓶颈') || q.includes('下线'))) {
-        aiResponse.text = "报告指挥官。当前计划执行的核心瓶颈在于总装下线节点。年度总表显示截至 2026/2/2 应完成 4 架，但实际完成仍为 0 架，这意味着前端部装、试飞、取证等节点虽然在推进，但没有有效转化为后端关键里程碑兑现。建议优先围绕总装站位、下线移交流程和跨节点协同机制开展排查。";
-      } else if (focusedCardId === 'final_assembly' && (q.includes('工位') || q.includes('站位') || q.includes('总装进展') || q.includes('分布'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '好的，指挥官。从当前总装进展视图看，213工位当前承载 1 架，214/215 工位则分成蓝色和黄色两组，共承载 23 架，是当前总装最核心的站位资源。多个工位都显示“剩余AOAAO 868”，说明当前更适合把这张卡当作总装占位与工位负荷总览来使用。',
-        };
-      } else if (focusedCardId === 'final_assembly' && (q.includes('风险') || q.includes('拥塞') || q.includes('瓶颈'))) {
-        aiResponse.text = "报告指挥官。当前总装进展的主要风险不在单个工位异常，而在于 214/215 工位持续高负荷运行。若后续站位释放节奏慢于计划，容易造成总装排队和后续下线节点被动延迟。建议优先关注 214/215 工位的站位切换效率和跨客户调度顺序。";
-      } else if (focusedCardId === 'supplier_capacity_overview' && (q.includes('产能') || q.includes('目标') || q.includes('阶段'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '从工作包维度看，当前产能整体位于第一阶段目标和第二阶段目标之间，与第三阶段目标仍存在明显差距。其中外翼、方向舵、雷达罩等部段的当前产能与阶段三目标差值较大，属于后续产能建设必须持续跟踪的重点区域。',
-        };
-      } else if (focusedCardId === 'supplier_delivery_panorama' && (q.includes('交付') || q.includes('现场') || q.includes('异地'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '当前保交付全景视图显示，多数工作包以已交付架次为主，但偏离生产现场和异地交付在局部工作包中占比偏高。外翼、后机身前段、副翼、雷达罩等部段需要重点关注异地交付占比与现场保障资源是否匹配。',
-        };
-      } else if (focusedCardId === 'supplier_completeness_analysis' && (q.includes('齐套') || q.includes('供应商') || q.includes('短板') || q.includes('需求'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '从一季度齐套性分析看，襟翼和副翼是当前供应商结构最复杂、总交付与季度需求差值最需要重点跟踪的部段。西飞、昌飞、海鹰与 FASS 的贡献结构不均衡，说明后续需要结合季度需求对关键供应商产能与交付节拍进行更细粒度调度。',
-        };
-      } else if (focusedCardId === 'supplier_retention_efficiency' && (q.includes('保留') || q.includes('排故') || q.includes('周期') || q.includes('效率'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '从供应商现场保留与排故效率看，西飞、沈飞、哈飞在撤保留与排故两个口径下工作量相对更高，说明其是当前供应商现场保障与异常闭环中的重点单位。近三个月排故周期整体已收敛到 2.5 天附近，但沈飞民机、洪都公司等单位的周期压力仍需要继续压降。',
-        };
-      } else if (focusedCardId === 'supplier_quality_overview' && (q.includes('质量') || q.includes('cr') || q.includes('故障偏离') || q.includes('客户让步'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '年度供应商总体质量情况显示，C919 口径下单机故障偏离和客户让步接收都显著高于 C909，其中机体供应商单机故障偏离达到 168.13，是当前最需要重点盯防的结构性质量指标。结合同比信息看，C919 质量压力显著高于 C909。',
-        };
-      } else if (focusedCardId === 'supplier_frr_achievement' && (q.includes('frr') || q.includes('目标') || q.includes('未达标') || q.includes('实现'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: 'FRR 指标实现情况显示，C909 项目当前有 3 家机体结构供应商未达标，C919 项目有 1 家未达标。具体看，沈飞民机、上飞装备、637 所在 C909 口径下偏差更明显，C919 中江西昌航的偶数架 FRR 实现值 20.25，是当前最需要专项压降的异常点。',
-        };
-      } else if (focusedCardId === 'supplier_cr_report' && (q.includes('cr') || q.includes('让步') || q.includes('报告') || q.includes('责任'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '从供应商责任 CR 情况看，中航西飞在 C909 和 C919 两个机型口径下都属于高发供应商；C919 侧沈飞民机、成飞民机、637所、西子航空等单位的 CR 实现值也相对偏高，说明当前让步接收压力主要集中在少数结构件核心供应商。',
-        };
-      } else if (focusedCardId === 'supplier_quality_performance' && (q.includes('质量') || q.includes('绩效') || q.includes('警示'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '质量绩效考核视图显示，西飞和成飞民机在 C909、C919 两个口径下月均绩效值都相对更高，同时质量警示信息已点名江西昌河、中航沈飞、西安飞机等单位，说明当前质量绩效波动和预警信息已具备明确指向性。',
-        };
-      } else if (focusedCardId === 'supplier_corrective_action' && (q.includes('纠正措施') || q.includes('scan') || q.includes('答复') || q.includes('接受率'))) {
-        aiResponse = {
-          sender: 'ai',
-          text: '纠正措施情况显示，2025 年机体供应商共发出 610 份 SCAN，其中 C919 为 372 份，高于 C909 的 238 份。近一年答复接受率均值为 85.68%，当前仍有 37 份开口 SCAN，其中 5 份超过一月未关闭，后续应重点盯防长期未闭环问题。',
-        };
-      }
+      let aiResponse = {
+        sender: 'ai',
+        text: '当前公开版只保留交互结构和演示数据。你可以尝试继续追问：总体进度、趋势变化、结构分布、风险摘要、汇报口径。',
+      };
 
-      if (aiResponse.text.includes('对不起，我暂时无法理解')) {
-        aiResponse.text += ' 你可以尝试：年度目标、生产计划、交付计划、总装下线、风险预警。';
+      if (q.includes('切换到') || q.includes('看看')) {
+        if (q.includes('年度')) {
+          aiResponse.text = '已为您定位到【年度情况】部分，请向下滚动查看通用年度示例数据。';
+        } else if (q.includes('月度')) {
+          aiResponse.text = '已为您定位到【月度计划与情况】部分，请向下滚动查看通用月度示例数据。';
+        } else if (q.includes('架次') || q.includes('明细')) {
+          aiResponse.text = '已为您定位到【架次情况】部分，请向下滚动查看通用明细示例。';
+        } else if (q.includes('总结') || q.includes('概览')) {
+          aiResponse.text = '已为您定位到【AI总结】部分，这里展示的是围绕当前卡片生成的通用演示总结。';
+        }
+      } else if (!focusedCardId && (q.includes('总结') || q.includes('整体') || q.includes('首页'))) {
+        aiResponse.text = '从当前首页整体看，公开版主要用于演示多卡片看板布局、聚焦分析和汇报切换，不表达任何真实业务结论。';
+      } else if (!focusedCardId && (q.includes('风险') || q.includes('异常'))) {
+        aiResponse.text = '当前公开版中，“总体进度总览”和“容量对比概览”更适合用来演示风险定位和异常说明的交互路径。';
+      } else if (!focusedCardId && (q.includes('汇报') || q.includes('摘要'))) {
+        aiResponse.text = '建议按“先讲结构，再讲状态，再讲交互能力”的方式介绍公开版，这样最适合开发或方案沟通。';
+      } else if (focusedCardId) {
+        aiResponse = {
+          sender: 'ai',
+          text: `当前卡片“${cards.find((card) => card.id === focusedCardId)?.title || '示例卡片'}”使用的是通用演示数据。你可以继续围绕完成率、趋势变化、结构分布或行动建议进行追问。`,
+          chart: {
+            type: 'bar',
+            data: [
+              { name: '阶段A', '计划值': 72, '实际值': 68 },
+              { name: '阶段B', '计划值': 84, '实际值': 79 },
+              { name: '阶段C', '计划值': 66, '实际值': 61 },
+            ],
+          },
+        };
       }
 
       setConversation(prev => [...prev, aiResponse]);
@@ -1241,7 +1122,7 @@ function App() {
           ) : (
             <div className="flex min-h-full flex-1 flex-col items-center justify-center px-6 pb-28 text-center">
               <div className="flex h-20 w-20 items-center justify-center rounded-[2rem] border border-slate-200 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-                <img src={brainLogo} alt="公司Logo" className="h-12 w-12 object-contain" />
+                <img src={reactLogo} alt="平台Logo" className="h-12 w-12 object-contain" />
               </div>
               <h1 className="mt-8 text-5xl font-semibold tracking-tight text-slate-900">你好，我是Nova</h1>
              
@@ -1348,11 +1229,11 @@ function App() {
             </button>
           )}
           <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-cyan-200/70 bg-white/90 shadow-[0_0_15px_rgba(6,182,212,0.18)]">
-            <img src={brainLogo} alt="C大脑" className="h-7 w-7 object-contain" />
+            <img src={reactLogo} alt="平台Logo" className="h-7 w-7 object-contain" />
           </div>
         </div>
         <div className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
-          <h1 className="max-w-[48rem] px-6 text-center text-2xl font-bold tracking-wide text-white">{activeTheme?.title || '指挥决策系统'}</h1>
+          <h1 className="max-w-[48rem] px-6 text-center text-2xl font-bold tracking-wide text-white">{activeTheme?.title || '业务分析平台'}</h1>
         </div>
         <div className="flex items-center gap-4">
           <span className="hidden text-xs font-mono text-cyan-500 animate-pulse md:block">● LIVE</span>
@@ -1554,7 +1435,7 @@ function App() {
                       : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
                   }`}
                 >
-                  指挥决策系统（会议卡片）
+                  业务分析平台（演示卡片）
                 </button>
                 <button
                   onClick={handleCreateNewChat}
@@ -1750,7 +1631,7 @@ function App() {
                           </div>
                           <div className="min-w-0">
                             <div className="text-sm font-semibold leading-6">{theme.title}</div>
-                            <div className="mt-1 text-xs text-slate-500">{active ? '当前专题' : available ? '可快速切换' : '建设中'}</div>
+                            <div className="mt-1 text-xs text-slate-500">{active ? '当前专题' : available ? '可快速切换' : '不可用'}</div>
                           </div>
                         </div>
                       </button>
@@ -2001,9 +1882,9 @@ function App() {
                     {userConfig.slots.length === 0 && <div className="text-center py-8 text-slate-500 text-sm border-2 border-dashed border-slate-700 rounded-xl">暂无全局参数，请点击右上角添加。</div>}
                     {userConfig.slots.map((slot, idx) => (
                       <div key={idx} className="flex items-center gap-3 bg-slate-900/50 p-2 rounded-xl border border-slate-700 group">
-                        <input value={slot.key} onChange={(e) => updateSlot(idx, 'key', e.target.value)} placeholder="键名 (如: 关注机型)" className="w-1/3 text-sm p-2.5 bg-slate-800 border border-slate-600 rounded-lg outline-none focus:border-cyan-500 text-slate-200" />
+                        <input value={slot.key} onChange={(e) => updateSlot(idx, 'key', e.target.value)} placeholder="键名 (如: 演示范围)" className="w-1/3 text-sm p-2.5 bg-slate-800 border border-slate-600 rounded-lg outline-none focus:border-cyan-500 text-slate-200" />
                         <span className="text-slate-500 font-bold">=</span>
-                        <input value={slot.value} onChange={(e) => updateSlot(idx, 'value', e.target.value)} placeholder="键值 (如: C919)" className="flex-1 text-sm p-2.5 bg-slate-800 border border-slate-600 rounded-lg outline-none focus:border-cyan-500 text-slate-200" />
+                        <input value={slot.value} onChange={(e) => updateSlot(idx, 'value', e.target.value)} placeholder="键值 (如: 公开版)" className="flex-1 text-sm p-2.5 bg-slate-800 border border-slate-600 rounded-lg outline-none focus:border-cyan-500 text-slate-200" />
                         <button onClick={() => removeSlot(idx)} className="p-2.5 text-slate-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition">
                           <Trash2 size={18}/>
                         </button>

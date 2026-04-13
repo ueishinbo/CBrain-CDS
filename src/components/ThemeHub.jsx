@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Lock, Sparkles, LayoutDashboard, Star, Plus } from 'lucide-react';
-import brainLogo from '../assets/brain_logo.png';
+import reactLogo from '../assets/react.svg';
 
 const coverClassMap = {
   cyan: 'from-cyan-500/30 via-sky-500/15 to-transparent border-cyan-400/30',
@@ -35,10 +35,10 @@ const ThemeHub = ({ items, onEnterTheme, displayTheme, onToggleTheme, favoriteTh
 
         <div className="flex flex-col items-center text-center">
           <div className="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-cyan-200/40 bg-white/90 shadow-[0_0_24px_rgba(6,182,212,0.14)]">
-            <img src={brainLogo} alt="公司Logo" className="h-16 w-16 object-contain" />
+            <img src={reactLogo} alt="平台Logo" className="h-16 w-16 object-contain" />
           </div>
 
-          <h1 className="mt-6 text-6xl font-black tracking-tight text-white">指挥决策系统</h1>
+          <h1 className="mt-6 text-6xl font-black tracking-tight text-white">业务分析平台</h1>
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">

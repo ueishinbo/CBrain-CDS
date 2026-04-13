@@ -1,94 +1,94 @@
-export const C919_DEFAULT_CARDS = [
+export const OPS_DEFAULT_CARDS = [
   {
     id: 'annual_goal',
-    title: '全年飞机投产、总装下线、达接计划安排及执行情况（C919）',
+    title: '总体进度总览',
     type: 'annual_goal',
     layout: { width: 'double', height: 'tall' },
   },
   {
     id: 'production_plan',
-    title: '季度/月度AO/AAO指令完成情况',
+    title: '执行节奏分析',
     type: 'production_plan',
     layout: { width: 'single', height: 'tall' },
   },
   {
     id: 'delivery_plan',
-    title: '计划执行情况',
+    title: '里程碑兑现视图',
     type: 'delivery_plan',
     layout: { width: 'single', height: 'tall' },
   },
   {
     id: 'final_assembly',
-    title: '总装进展',
+    title: '资源占用概览',
     type: 'final_assembly',
     layout: { width: 'full', height: 'tall' },
   },
 ];
 
-export const SUPPLY_CHAIN_DEFAULT_CARDS = [
+export const CAPACITY_DEFAULT_CARDS = [
   {
     id: 'supplier_capacity_overview',
-    title: '年度交付概览与产能建设',
+    title: '容量对比概览',
     type: 'supplier_capacity_overview',
     layout: { width: 'full', height: 'tall' },
   },
   {
     id: 'supplier_delivery_panorama',
-    title: '工作保交付全景概览',
+    title: '任务分布结构',
     type: 'supplier_delivery_panorama',
     layout: { width: 'full', height: 'tall' },
   },
   {
     id: 'supplier_completeness_analysis',
-    title: '部段工位器齐套性分析',
+    title: '完备性观察',
     type: 'supplier_completeness_analysis',
     layout: { width: 'full', height: 'tall' },
   },
   {
     id: 'supplier_retention_efficiency',
-    title: '供应商现场保留与排故效率',
+    title: '处理效率趋势',
     type: 'supplier_retention_efficiency',
     layout: { width: 'full', height: 'tall' },
   },
   {
     id: 'supplier_quality_overview',
-    title: '年度供应商总体质量情况',
+    title: '稳定性总览',
     type: 'supplier_quality_overview',
     layout: { width: 'full', height: 'tall' },
   },
   {
     id: 'supplier_frr_achievement',
-    title: '供应商FRR指标实现情况',
+    title: '目标达成情况',
     type: 'supplier_frr_achievement',
     layout: { width: 'full', height: 'tall' },
   },
   {
     id: 'supplier_cr_report',
-    title: '供应商责任CR（让步报告）情况',
+    title: '问题记录分布',
     type: 'supplier_cr_report',
     layout: { width: 'full', height: 'tall' },
   },
   {
     id: 'supplier_quality_performance',
-    title: '供应商质量绩效考核',
+    title: '绩效波动观察',
     type: 'supplier_quality_performance',
     layout: { width: 'full', height: 'tall' },
   },
   {
     id: 'supplier_corrective_action',
-    title: '供应商纠正措施情况',
+    title: '闭环情况观察',
     type: 'supplier_corrective_action',
     layout: { width: 'full', height: 'tall' },
   },
 ];
 
 export const THEME_DEFAULT_CARDS = {
-  c919_command: C919_DEFAULT_CARDS,
-  supply_chain_command: SUPPLY_CHAIN_DEFAULT_CARDS,
+  ops_overview: OPS_DEFAULT_CARDS,
+  capacity_command: CAPACITY_DEFAULT_CARDS,
   custom_create: [],
 };
 
-export const getThemeDefaultCards = (themeId) => THEME_DEFAULT_CARDS[themeId] || C919_DEFAULT_CARDS;
+export const getThemeDefaultCards = (themeId) => THEME_DEFAULT_CARDS[themeId] || OPS_DEFAULT_CARDS;
 
 export const getThemeStorageKey = (themeId) => `dashboardCards_${themeId}`;
 

@@ -25,27 +25,27 @@ import DynamicCard from './DynamicCard';
 const MOCK_DATASETS = [
   {
     id: 'delivery_tracking',
-    name: '航司交付跟踪表',
-    description: '面向国航、东航、南航的月度交付计划、实际交付与客户风险反馈。',
-    fields: ['航司', '机型', '月份', '年度目标', '计划交付', '实际交付', '风险等级', '客户备注'],
+    name: '主题执行跟踪表',
+    description: '展示不同主题在月度维度上的目标值、执行值与风险反馈。',
+    fields: ['主题', '分组', '月份', '目标值', '计划值', '执行值', '风险等级', '备注'],
   },
   {
     id: 'production_schedule',
-    name: '生产排产计划表',
-    description: '覆盖投产、总装下线、达接的季度与月度排产信息。',
-    fields: ['季度', '月份', '投产架份', '总装下线', '达接', '计划值', '实际值', '偏差率'],
+    name: '阶段计划排布表',
+    description: '覆盖季度与月度维度的计划、执行和偏差情况。',
+    fields: ['季度', '月份', '阶段一', '阶段二', '阶段三', '计划值', '执行值', '偏差率'],
   },
   {
     id: 'assembly_status',
-    name: '总装工位状态表',
-    description: '展示各架次、工位占用时长、异常原因和预计释放时间。',
-    fields: ['架次号', '工位', '状态', '异常原因', '计划下线日', '预计释放时间', '风险等级'],
+    name: '资源位状态表',
+    description: '展示不同资源位的占用时长、异常原因和预计释放时间。',
+    fields: ['记录号', '资源位', '状态', '异常原因', '计划结束日', '预计释放时间', '风险等级'],
   },
   {
     id: 'line_health',
-    name: '产线健康度表',
-    description: '刻画部装、总装、试飞各阶段在制情况与产能健康度。',
-    fields: ['阶段', '在制架数', '齐套率', '瓶颈工序', '预警级别', '周度趋势'],
+    name: '流程健康度表',
+    description: '刻画不同阶段的在制情况、完备度和容量健康度。',
+    fields: ['阶段', '在制数量', '完备率', '瓶颈环节', '预警级别', '周度趋势'],
   },
 ];
 
@@ -87,7 +87,7 @@ const normalizeCell = (cell, index = 0, datasetId = 'production_schedule') => ({
   type: cell.type || 'kpi',
   title: cell.title || '未命名卡片',
   fields: cell.fields || '',
-  analysisGoal: cell.analysisGoal || cell.title || '分析业务运行情况',
+  analysisGoal: cell.analysisGoal || cell.title || '分析当前主题表现',
   resultDescription: cell.resultDescription || 'AI 根据分析目标生成的结果描述',
   datasetId: cell.datasetId || datasetId,
   aggregation: cell.aggregation || '计数',
@@ -110,97 +110,97 @@ const buildCardsFromPrompt = (prompt, datasetId) => {
   const query = prompt.toLowerCase();
   const dataset = MOCK_DATASETS.find(item => item.id === datasetId) || MOCK_DATASETS[0];
 
-  if (query.includes('交付') || query.includes('航司')) {
+  if (query.includes('主题') || query.includes('进度') || query.includes('兑现')) {
     return [
       normalizeCell({
         type: 'kpi',
-        title: '年度交付完成率',
-        fields: '年度目标, 实际交付',
+        title: '目标完成率',
+        fields: '目标值, 执行值',
         datasetId,
-        analysisGoal: `围绕${dataset.name}分析年度交付完成率`,
-        resultDescription: '聚焦全年目标与当前实际交付差值，快速判断年度履约压力。',
+        analysisGoal: `围绕${dataset.name}分析目标完成率`,
+        resultDescription: '聚焦目标值与执行值差距，快速判断当前执行压力。',
         aggregation: '占比',
         unit: '%',
       }, 0, datasetId),
       normalizeCell({
         type: 'bar_chart',
-        title: '各航司交付进度对比',
-        fields: '航司, 实际交付, 年度目标',
+        title: '分组进度对比',
+        fields: '分组, 执行值, 目标值',
         datasetId,
-        analysisGoal: '对比各航司交付进度，识别拖后项',
-        resultDescription: '通过航司维度对比国航、东航、南航进度差异，定位交付滞后客户。',
+        analysisGoal: '对比分组执行进度，识别拖后项',
+        resultDescription: '通过分组维度对比不同对象的进度差异，定位滞后项。',
         aggregation: '求和',
       }, 1, datasetId),
       normalizeCell({
         type: 'insight',
-        title: '交付风险洞察',
-        fields: '风险等级, 客户备注, 实际交付',
+        title: '执行风险洞察',
+        fields: '风险等级, 备注, 执行值',
         datasetId,
-        analysisGoal: '归纳当前交付阻塞原因与客户风险',
-        resultDescription: '将高风险客户与延期原因聚合为总结，方便领导快速决策。',
+        analysisGoal: '归纳当前执行阻塞原因与风险点',
+        resultDescription: '将高风险对象与延迟原因聚合为总结，便于快速决策。',
       }, 2, datasetId),
     ];
   }
 
-  if (query.includes('总装') || query.includes('异常') || query.includes('工位')) {
+  if (query.includes('异常') || query.includes('资源位') || query.includes('占用')) {
     return [
       normalizeCell({
         type: 'kpi',
-        title: '异常工位数量',
-        fields: '工位, 风险等级',
+        title: '异常资源位数量',
+        fields: '资源位, 风险等级',
         datasetId,
-        analysisGoal: '统计当前高风险工位数量',
-        resultDescription: '识别当前异常工位规模，帮助管理层快速把握风险热区。',
+        analysisGoal: '统计当前高风险资源位数量',
+        resultDescription: '识别当前异常资源位规模，帮助快速把握风险热区。',
         aggregation: '计数',
         unit: '个',
       }, 0, datasetId),
       normalizeCell({
         type: 'table',
-        title: '总装异常明细',
-        fields: '架次号, 工位, 状态, 异常原因, 预计释放时间',
+        title: '异常明细清单',
+        fields: '记录号, 资源位, 状态, 异常原因, 预计释放时间',
         datasetId,
-        analysisGoal: '罗列重点异常架次与工位占用情况',
-        resultDescription: '保留异常架次、原因、预计释放时间等关键信息，便于追责和协同。',
+        analysisGoal: '罗列重点异常记录与资源位占用情况',
+        resultDescription: '保留异常记录、原因、预计释放时间等关键信息，便于协同处理。',
       }, 1, datasetId),
       normalizeCell({
         type: 'insight',
-        title: '总装瓶颈原因分析',
-        fields: '异常原因, 风险等级, 计划下线日',
+        title: '瓶颈原因分析',
+        fields: '异常原因, 风险等级, 计划结束日',
         datasetId,
-        analysisGoal: '总结总装下线滞后的主因与影响范围',
+        analysisGoal: '总结执行滞后的主因与影响范围',
         resultDescription: '以 AI 文本方式归纳核心瓶颈、连锁影响和建议动作。',
       }, 2, datasetId),
     ];
   }
 
-  if (query.includes('季度') || query.includes('计划') || query.includes('投产')) {
+  if (query.includes('季度') || query.includes('计划') || query.includes('阶段')) {
     return [
       normalizeCell({
         type: 'kpi',
         title: 'Q1 计划达成率',
-        fields: '季度, 计划值, 实际值',
+        fields: '季度, 计划值, 执行值',
         datasetId,
         analysisGoal: '计算季度计划达成率',
-        resultDescription: '直接量化季度投产/下线计划达成情况，作为经营例会核心指标。',
+        resultDescription: '直接量化季度计划达成情况，作为阶段分析的核心指标。',
         aggregation: '占比',
         unit: '%',
       }, 0, datasetId),
       normalizeCell({
         type: 'bar_chart',
         title: '季度计划与实际对比',
-        fields: '季度, 计划值, 实际值',
+        fields: '季度, 计划值, 执行值',
         datasetId,
         analysisGoal: '比较季度计划与实际差异',
-        resultDescription: '通过季度对比发现偏差区间，为后续补产排程提供依据。',
+        resultDescription: '通过季度对比发现偏差区间，为后续调整提供依据。',
         aggregation: '求和',
       }, 1, datasetId),
       normalizeCell({
         type: 'pie_chart',
         title: '偏差来源分布',
-        fields: '瓶颈工序, 预警级别',
+        fields: '瓶颈环节, 预警级别',
         datasetId,
         analysisGoal: '分析偏差来源占比',
-        resultDescription: '将延期来源按工序维度可视化，辅助制定资源倾斜策略。',
+        resultDescription: '将偏差来源按环节维度可视化，辅助制定资源倾斜策略。',
         aggregation: '占比',
       }, 2, datasetId),
       normalizeCell({
@@ -847,7 +847,7 @@ const ConfigPanel = ({ boardConfig, onConfigChange, onSave, onSaveDraft, onClose
                 <input
                   value={boardName}
                   onChange={(e) => updateBoard({ title: e.target.value })}
-                  placeholder="先给这个新看板起个名字，例如：年度交付分析驾驶舱"
+                  placeholder="先给这个新看板起个名字，例如：季度执行分析看板"
                   className="w-full bg-slate-950/70 border border-slate-700 rounded-2xl px-4 py-3 text-base text-white placeholder:text-slate-500 outline-none focus:border-cyan-500 transition"
                 />
 
@@ -856,14 +856,14 @@ const ConfigPanel = ({ boardConfig, onConfigChange, onSave, onSaveDraft, onClose
                     <textarea
                       value={analysisPrompt}
                       onChange={(e) => setAnalysisPrompt(e.target.value)}
-                      placeholder="例如：分析各航司年度交付进度与风险，输出一个总体完成率指标、一个航司对比图和一个风险总结。"
+                      placeholder="例如：分析不同分组的季度执行进度与风险，输出一个总体完成率指标、一个分组对比图和一个风险总结。"
                       className="w-full h-32 bg-slate-950/70 border border-slate-700 rounded-2xl px-4 py-4 text-base text-white placeholder:text-slate-500 outline-none focus:border-cyan-500 resize-none transition"
                     />
                     <div className="flex flex-wrap gap-2">
                       {[
-                        '分析各航司年度交付进度与风险',
-                        '分析总装异常原因及工位占用趋势',
-                        '对比季度投产计划与实际偏差',
+                        '分析不同分组的季度执行进度与风险',
+                        '分析资源位异常原因及占用趋势',
+                        '对比季度计划与执行偏差',
                       ].map(example => (
                         <button
                           key={example}
